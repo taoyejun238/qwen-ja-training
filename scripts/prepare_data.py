@@ -7,6 +7,7 @@ exactly one split, and the held-out doc ids are written out so the disjointness 
 
     python scripts/prepare_data.py --source wiki_ja --out data/jsonl
     python scripts/prepare_data.py --source fineweb --out data/jsonl
+    python scripts/prepare_data.py --source wiki_en --out data/jsonl
 """
 import argparse
 import glob
@@ -22,6 +23,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCES = {
     "wiki_ja": (f"{ROOT}/data/raw/wiki_ja/*.parquet", ["id", "url", "title", "text"]),
     "fineweb": (f"{ROOT}/data/raw/fineweb/*.parquet", ["id", "url", "dump", "date", "language_score", "text"]),
+    # evaluation only (English held-out set unrelated to the FineWeb replay data); its train split is unused
+    "wiki_en": (f"{ROOT}/data/raw/wiki_en/*.parquet", ["id", "url", "title", "text"]),
 }
 
 

@@ -1,0 +1,87 @@
+{
+ "N": 6658596864,
+ "flops_per_token": 40756887552,
+ "rows": [
+  {
+   "batch": 8,
+   "sp": "off",
+   "oom": false,
+   "steps_averaged": 20,
+   "ms_per_step": 358.715,
+   "tokens_per_s": 22837.071212522478,
+   "mfu_llmc_formula": 0.37290382348789863,
+   "megatron_tflops_per_gpu": 116.17,
+   "peak_nvidia_smi_GB": 30.271340544,
+   "llmc_ms_per_step": 377.8,
+   "llmc_tokens_per_s": 21683.430386447853,
+   "llmc_mfu": 0.3540661594559596,
+   "llmc_memory_GB": 31.1
+  },
+  {
+   "batch": 8,
+   "sp": "on",
+   "oom": false,
+   "steps_averaged": 20,
+   "ms_per_step": 356.225,
+   "tokens_per_s": 22996.70152291389,
+   "mfu_llmc_formula": 0.37551040786711076,
+   "megatron_tflops_per_gpu": 116.99000000000001,
+   "peak_nvidia_smi_GB": 22.07776768,
+   "llmc_ms_per_step": 383.3,
+   "llmc_tokens_per_s": 21372.293242890686,
+   "llmc_mfu": 0.34898563799233373,
+   "llmc_memory_GB": 24.0
+  },
+  {
+   "batch": 12,
+   "sp": "off",
+   "oom": false,
+   "steps_averaged": 20,
+   "ms_per_step": 500.325,
+   "tokens_per_s": 24560.0359766152,
+   "mfu_llmc_formula": 0.40103791048556897,
+   "megatron_tflops_per_gpu": 124.93499999999999,
+   "peak_nvidia_smi_GB": 36.682334208,
+   "llmc_ms_per_step": 534.7,
+   "llmc_tokens_per_s": 22981.110903310266,
+   "llmc_mfu": 0.37525583049128913,
+   "llmc_memory_GB": 37.9
+  },
+  {
+   "batch": 12,
+   "sp": "on",
+   "oom": false,
+   "steps_averaged": 20,
+   "ms_per_step": 489.9,
+   "tokens_per_s": 25082.669932639314,
+   "mfu_llmc_formula": 0.4095719382806538,
+   "megatron_tflops_per_gpu": 127.58500000000001,
+   "peak_nvidia_smi_GB": 25.059917824,
+   "llmc_ms_per_step": 536.3,
+   "llmc_tokens_per_s": 22912.548946485178,
+   "llmc_mfu": 0.3741362904413431,
+   "llmc_memory_GB": 27.2
+  },
+  {
+   "batch": 16,
+   "sp": "off",
+   "oom": true,
+   "peak_nvidia_smi_GB": 42.046849024
+  },
+  {
+   "batch": 16,
+   "sp": "on",
+   "oom": false,
+   "steps_averaged": 20,
+   "ms_per_step": 634.555,
+   "tokens_per_s": 25819.66890182884,
+   "mfu_llmc_formula": 0.42160630691574896,
+   "megatron_tflops_per_gpu": 131.355,
+   "peak_nvidia_smi_GB": 27.406630912,
+   "llmc_ms_per_step": 724.0,
+   "llmc_tokens_per_s": 22629.834254143647,
+   "llmc_mfu": 0.3695198758079048,
+   "llmc_memory_GB": 30.4
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "model": "exports/R5/step400",
+ "seq_len": 2048,
+ "ja": {
+  "ppl": 3026605.0387101714,
+  "nll": 14.92295210004243,
+  "windows": 2442,
+  "predicted_tokens": 4998774,
+  "stream_tokens": 5001808
+ },
+ "en": {
+  "ppl": 413273.52020134794,
+  "nll": 12.931864929251438,
+  "windows": 2441,
+  "predicted_tokens": 4996727,
+  "stream_tokens": 5000099
+ },
+ "en_wiki": {
+  "ppl": 425382.35490065836,
+  "nll": 12.96074370204611,
+  "windows": 2441,
+  "predicted_tokens": 4996727,
+  "stream_tokens": 5000846
+ }
+}

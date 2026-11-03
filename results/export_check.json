@@ -1,0 +1,219 @@
+{
+ "R1/step100": {
+  "tensors": 290,
+  "norm_ratio_min": 0.9987866236977792,
+  "norm_ratio_max": 1.0012256504977823,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "R1/step200": {
+  "tensors": 290,
+  "norm_ratio_min": 0.997516812671445,
+  "norm_ratio_max": 1.0012834261542944,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "R1/step300": {
+  "tensors": 290,
+  "norm_ratio_min": 0.9965988117903735,
+  "norm_ratio_max": 1.0024174597157263,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "R1/step400": {
+  "tensors": 290,
+  "norm_ratio_min": 0.9958787189829047,
+  "norm_ratio_max": 1.0010576715025212,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "R1/step500": {
+  "tensors": 290,
+  "norm_ratio_min": 0.9954287278792533,
+  "norm_ratio_max": 1.0027627985791572,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "R1/step572": {
+  "tensors": 290,
+  "norm_ratio_min": 0.9952565692635441,
+  "norm_ratio_max": 1.0026190169756977,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "R2/step100": {
+  "tensors": 290,
+  "norm_ratio_min": 0.9992491624587414,
+  "norm_ratio_max": 1.0015956251115623,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "R2/step200": {
+  "tensors": 290,
+  "norm_ratio_min": 0.998503914869081,
+  "norm_ratio_max": 1.0014399201556208,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "R2/step300": {
+  "tensors": 290,
+  "norm_ratio_min": 0.9977879253239555,
+  "norm_ratio_max": 1.001459295603404,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "R2/step400": {
+  "tensors": 290,
+  "norm_ratio_min": 0.9973009453916439,
+  "norm_ratio_max": 1.0017003051326174,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "R2/step500": {
+  "tensors": 290,
+  "norm_ratio_min": 0.9970172850818226,
+  "norm_ratio_max": 1.0020716824937481,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "R2/step572": {
+  "tensors": 290,
+  "norm_ratio_min": 0.9968747413160697,
+  "norm_ratio_max": 1.0017010065062928,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "R3/step100": {
+  "tensors": 290,
+  "norm_ratio_min": 0.9989716867762202,
+  "norm_ratio_max": 1.000763445245686,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "R3/step200": {
+  "tensors": 290,
+  "norm_ratio_min": 0.9978299094285119,
+  "norm_ratio_max": 1.0008327058961328,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "R3/step300": {
+  "tensors": 290,
+  "norm_ratio_min": 0.9969767876665211,
+  "norm_ratio_max": 1.0007824700066315,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "R3/step400": {
+  "tensors": 290,
+  "norm_ratio_min": 0.9963298399703899,
+  "norm_ratio_max": 1.0005458440628894,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "R3/step500": {
+  "tensors": 290,
+  "norm_ratio_min": 0.9959472256237673,
+  "norm_ratio_max": 1.0003707775691961,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "R3/step572": {
+  "tensors": 290,
+  "norm_ratio_min": 0.9957772673081552,
+  "norm_ratio_max": 1.0004536134245727,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "R4/step100": {
+  "tensors": 290,
+  "norm_ratio_min": 0.9994834873681373,
+  "norm_ratio_max": 1.0011000048058463,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "R4/step200": {
+  "tensors": 290,
+  "norm_ratio_min": 0.9990173052248561,
+  "norm_ratio_max": 1.0027016037259775,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "R4/step300": {
+  "tensors": 290,
+  "norm_ratio_min": 0.9986540280932605,
+  "norm_ratio_max": 1.003365453909755,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "R4/step400": {
+  "tensors": 290,
+  "norm_ratio_min": 0.9983774989247869,
+  "norm_ratio_max": 1.0028621306259373,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "R4/step500": {
+  "tensors": 290,
+  "norm_ratio_min": 0.9982691441149746,
+  "norm_ratio_max": 1.003336259230516,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "R4/step572": {
+  "tensors": 290,
+  "norm_ratio_min": 0.9982210576609158,
+  "norm_ratio_max": 1.0031629322609796,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "R5/step100": {
+  "tensors": 290,
+  "norm_ratio_min": 0.9995200967085414,
+  "norm_ratio_max": 1.0011917215462345,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "R5/step200": {
+  "tensors": 290,
+  "norm_ratio_min": 0.99898084478203,
+  "norm_ratio_max": 1.0014807751722135,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "R5/step300": {
+  "tensors": 290,
+  "norm_ratio_min": 0.9986159517713248,
+  "norm_ratio_max": 1.0016270115835368,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "R5/step400": {
+  "tensors": 290,
+  "norm_ratio_min": 0.0,
+  "norm_ratio_max": 1.0017245901961287,
+  "bad_norm": [
+   "model.layers.0.mlp.down_proj.weight",
+   "model.layers.0.mlp.up_proj.weight",
+   "model.layers.1.mlp.up_proj.weight",
+   "model.layers.2.mlp.up_proj.weight",
+   "model.layers.7.mlp.down_proj.weight",
+   "model.layers.7.mlp.up_proj.weight"
+  ],
+  "non_finite": []
+ },
+ "R5/step500": {
+  "tensors": 290,
+  "norm_ratio_min": 0.9982648552369046,
+  "norm_ratio_max": 1.0017068805108245,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "R5/step572": {
+  "tensors": 290,
+  "norm_ratio_min": 0.9982077663695191,
+  "norm_ratio_max": 1.0014397448122019,
+  "bad_norm": [],
+  "non_finite": []
+ }
+}

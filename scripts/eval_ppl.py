@@ -3,7 +3,7 @@
 
 The held-out .bin/.idx (Qwen tokens, EOD after each document) is concatenated in document order and cut into
 non-overlapping windows of --seq-len tokens; PPL = exp(mean NLL over all predicted tokens). The streams are the
-same files for R0..R3, so numbers are directly comparable.
+same files for every run, so numbers are directly comparable.
 
     python scripts/eval_ppl.py --model exports/R1 --out results/ppl_R1.json
 """
@@ -23,6 +23,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SETS = {
     "ja": f"{ROOT}/data/megatron/wiki_ja_heldout_text_document",
     "en": f"{ROOT}/data/megatron/fineweb_heldout_text_document",
+    # English Wikipedia: unrelated to the FineWeb replay data ("en" comes from the same FineWeb shard as the replay)
+    "en_wiki": f"{ROOT}/data/megatron/wiki_en_heldout_text_document",
 }
 
 
@@ -50,11 +52,15 @@ def main():
     p.add_argument("--out", required=True)
     p.add_argument("--seq-len", type=int, default=2048)
     p.add_argument("--batch-size", type=int, default=4)
+    p.add_argument("--sets", default=",".join(SETS), help="comma-separated subset of: " + ",".join(SETS))
     args = p.parse_args()
 
     model = AutoModelForCausalLM.from_pretrained(args.model, torch_dtype=torch.bfloat16).cuda().eval()
     res = {"model": args.model, "seq_len": args.seq_len}
-    for name, prefix in SETS.items():
+    if os.path.exists(args.out):  # add new sets to an existing result file instead of replacing it
+        res = json.load(open(args.out)) | res
+    for name in args.sets.split(","):
+        prefix = SETS[name]
         t = time.time()
         win, stream_tokens = windows(prefix, args.seq_len)
         total, count = nll(model, win, args.batch_size)

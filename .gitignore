@@ -15,5 +15,7 @@ __pycache__/
 
 # personal interview notes, kept local
 INTERVIEW_NOTES.md
+# per-sample lm_eval logs (large; used for paired comparisons)
+results/**/samples_*.jsonl
 # site-specific module name, kept local
 jobs/site.local.sh

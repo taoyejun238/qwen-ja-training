@@ -14,5 +14,12 @@
   "windows": 2441,
   "predicted_tokens": 4996727,
   "stream_tokens": 5000099
+ },
+ "en_wiki": {
+  "ppl": 12.48893772659322,
+  "nll": 2.524843270608065,
+  "windows": 2441,
+  "predicted_tokens": 4996727,
+  "stream_tokens": 5000846
  }
 }

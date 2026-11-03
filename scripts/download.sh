@@ -30,6 +30,9 @@ done
 # FineWeb sample-10BT, one shard (~2.1 GB)
 fetch $HF/datasets/HuggingFaceFW/fineweb/resolve/$FINEWEB_REV/sample/10BT/000_00000.parquet $ROOT/data/raw/fineweb/000_00000.parquet
 
+# English Wikipedia 20231101.en, first shard (~0.4 GB): English held-out set unrelated to the FineWeb replay data
+fetch $HF/datasets/wikimedia/wikipedia/resolve/$WIKI_REV/20231101.en/train-00000-of-00041.parquet $ROOT/data/raw/wiki_en/train-00000-of-00041.parquet
+
 cd $ROOT && sha256sum models/Qwen2.5-0.5B/* data/raw/*/*.parquet > data/raw/SHA256SUMS
 
 # JCommonsenseQA v1.2 (JGLUE tag v1.2.0) as plain JSON lines: the HF copy (Rakuten/JGLUE) needs a remote loading script

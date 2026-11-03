@@ -1,17 +1,23 @@
 # Japanese continual pre-training of Qwen2.5-0.5B with Megatron Bridge
 
 A small controlled experiment: does continual pre-training (CPT) on Japanese text lower Japanese perplexity at
-the cost of English ("forgetting"), and does replaying a little English data during CPT prevent that?
+the cost of English ("forgetting"), does replaying a little English data during CPT prevent that, and why does
+HellaSwag drop in every run?
 
-| Run | Data (300M tokens each)        |
-|-----|--------------------------------|
-| R0  | none (base `Qwen/Qwen2.5-0.5B`) |
-| R1  | JA 100%                         |
-| R2  | JA 80% + EN 20%                 |
-| R3  | JA 95% + EN 5%                  |
+| Run | Data (300M tokens each)         | Peak LR |
+|-----|---------------------------------|--------:|
+| R0  | none (base `Qwen/Qwen2.5-0.5B`) | -       |
+| R1  | JA 100%                         | 5e-5    |
+| R2  | JA 80% + EN 20%                 | 5e-5    |
+| R3  | JA 95% + EN 5%                  | 5e-5    |
+| R4  | EN 100% (control: no language switch) | 5e-5 |
+| R5  | JA 100% (control: lower LR)     | 1e-5    |
 
 JA = Japanese Wikipedia (`wikimedia/wikipedia` 20231101.ja), EN = FineWeb (`sample/10BT`, one shard).
-Everything except the data blend is identical across R1-R3. Results, throughput numbers and the verdict are in
+Everything except the data blend (and R5's learning rate) is identical across R1-R5. A separate benchmark
+(Phase 6) compares Megatron's TP=8 throughput with and without sequence parallelism on a GPT-3 6.7B-shaped model
+against the hand-written C/CUDA implementation in
+[llm.c-parallel](https://github.com/taoyejun238/llm.c-parallel). Results and the verdict are in
 [RESULTS.md](RESULTS.md).
 
 ## Setup
@@ -20,11 +26,12 @@ Everything except the data blend is identical across R1-R3. Results, throughput 
 - Container `nvcr.io/nvidia/nemo:25.09.02` run with Singularity: CUDA 12.9.1 (on driver 535 via CUDA
   minor-version compatibility), PyTorch 2.8, Megatron-Bridge 0.1.0rc4, megatron-core 0.14.1, Transformer Engine 2.7.
 - Training: Megatron Bridge `qwen25_500m` recipe + [configs/cpt_base.yaml](configs/cpt_base.yaml):
-  seq 2048, GBS 256 (524k tokens/step), 572 steps = 300M tokens, LR 5e-5, 2% warmup, cosine to 5e-6,
+  seq 2048, GBS 256 (524k tokens/step), 572 steps = 300M tokens, LR 5e-5, 2% warmup, cosine to 10% of peak,
   AdamW (beta2 0.95, wd 0.1), grad clip 1.0, bf16, distributed optimizer, TP=1 / DP=8, MBS 4, seed 1234.
   Each run starts from the base checkpoint converted to Megatron format (weights only; optimizer and iteration reset).
-- Evaluation: perplexity on 5M-token held-out sets for JA and EN (disjoint documents from training),
-  HellaSwag 0-shot `acc_norm`, JCommonsenseQA v1.2 3-shot `acc` (lm-evaluation-harness 0.4.8).
+- Evaluation: perplexity on 5M-token held-out sets (Japanese Wikipedia, English FineWeb, and English Wikipedia,
+  which is unrelated to the replay data; documents disjoint from training), HellaSwag 0-shot `acc_norm`,
+  JCommonsenseQA v1.2 3-shot `acc` (lm-evaluation-harness 0.4.8), with paired per-question comparisons.
 
 ## Layout
 
@@ -37,8 +44,12 @@ scripts/
   prepare_data.py            clean (NFKC for JA, >= 200 chars) and split into train / held-out JSONL (seed 1234)
   data_stats.py              token counts, EOD check, held-out/train overlap check
   pretrain_qwen.py           training entry point (recipe + YAML + CLI overrides, extra WandB metrics)
-  eval_ppl.py                held-out PPL of an HF model
+  eval_ppl.py                held-out PPL of an HF model (--sets ja,en,en_wiki)
+  check_exports.py           every tensor of every export vs the base model (catches corrupted checkpoints)
+  hellaswag_analysis.py      HellaSwag per checkpoint + paired tests between runs (HellaSwag, JCQA)
   plot_curves.py             results/forgetting_curve.png + results/ppl_table.csv
+  bench_gpt3_6p7b.py         Phase 6: GPT-3 6.7B-shaped TP=8 throughput, SP on/off, mock data
+  phase6_summary.py          Phase 6 table with llm.c-parallel's MFU formula
   wandb_sync.sh              upload the offline WandB runs (login node)
   wandb_dump.py              decode an offline .wandb file (debugging)
 jobs/                        PJM job scripts (all heavy work runs on compute nodes)
@@ -47,17 +58,21 @@ jobs/                        PJM job scripts (all heavy work runs on compute nod
   sanity_8gpu.sh             GPU sanity + mock training with save/resume
   convert_roundtrip.sh       HF -> Megatron -> HF + comparison
   prep_data.sh               data pipeline -> Megatron .bin/.idx
+  prep_wiki_en.sh            English Wikipedia held-out set (evaluation only)
   smoke_8gpu.sh              100-step smoke run + TP1 vs TP2 throughput sweep
-  cpt_run.sh                 one CPT run (R1/R2/R3)
+  cpt_run.sh                 one CPT run (R1-R5)
   eval.sh                    PPL + lm_eval for one HF model (used for R0)
-  export_eval.sh             export every checkpoint of a run to HF, PPL for each, lm_eval on the last
+  export_eval.sh             export every checkpoint of a run to HF, PPL + HellaSwag for each, full eval on the last
+  check_exports.sh           runs scripts/check_exports.py
+  recheck_export.sh          re-export one checkpoint and compare (used to diagnose R5 step 400)
+  phase6_tp8.sh              Phase 6 benchmark, 6 configurations on one node
   *_probe.sh, compare_fp32.sh, wandb_check.sh   one-off environment / debugging jobs
 lm_eval_tasks/               JCommonsenseQA task reading the local JSON (same prompt as ja_leaderboard_jcommonsenseqa)
-results/                     PPL json per checkpoint, lm_eval outputs, forgetting curve, csv
+results/                     PPL json per checkpoint, lm_eval outputs, paired tests, Phase 6, figure, csv
 ```
 
 Large directories are not in git: `containers/`, `models/`, `data/`, `checkpoints/`, `runs/`, `exports/`,
-`hf_home/`, `pylibs/`, `pylibs_wandb/`, `logs/`.
+`hf_home/`, `pylibs/`, `pylibs_wandb/`, `logs/`, and the per-question lm_eval logs (`samples_*.jsonl`).
 
 ## Reproduce from scratch
 
@@ -83,27 +98,40 @@ bash scripts/download.sh                          # login node, network only; ne
 pjsub -g $GROUP -o logs/sanity_8gpu.out jobs/sanity_8gpu.sh                   # debug-a, ~10 min
 pjsub -g $GROUP -o logs/convert_roundtrip.out jobs/convert_roundtrip.sh
 
-# 2. data: clean + split + tokenize (CPU only, fits in the 2 h limit)
+# 2. data: clean + split + tokenize (CPU only, fits in the 2 h limit), then the English Wikipedia held-out set
 pjsub -g $GROUP -o logs/prep_data.out jobs/prep_data.sh
+pjsub -g $GROUP -o logs/prep_wiki_en.out jobs/prep_wiki_en.sh                 # ~5 min
 
 # 3. smoke run + throughput sweep (~20 min, 1 node)
 pjsub -g $GROUP -o logs/smoke_8gpu.out jobs/smoke_8gpu.sh
 
-# 4. the three CPT runs (~20 min each, 1 node each). DATA uses ":" because pjsub -x splits on ","
+# 4. the five CPT runs (~20 min each, 1 node each). DATA uses ":" because pjsub -x splits on ","
 pjsub -g $GROUP -x NAME=R1,DATA=1.0:JA          -o logs/R1.out jobs/cpt_run.sh
 pjsub -g $GROUP -x NAME=R2,DATA=0.8:JA:0.2:EN   -o logs/R2.out jobs/cpt_run.sh
 pjsub -g $GROUP -x NAME=R3,DATA=0.95:JA:0.05:EN -o logs/R3.out jobs/cpt_run.sh
+pjsub -g $GROUP -x NAME=R4,DATA=1.0:EN          -o logs/R4.out jobs/cpt_run.sh
+pjsub -g $GROUP -x NAME=R5,DATA=1.0:JA,LR=1e-5  -o logs/R5.out jobs/cpt_run.sh
 
-# 5. evaluation (1 GPU each)
+# 5. evaluation (1 GPU each, ~45 min per run) and a check of every exported checkpoint
 pjsub -g $GROUP -x NAME=R0,MODEL=models/Qwen2.5-0.5B -o logs/eval_R0.out jobs/eval.sh
-for r in R1 R2 R3; do pjsub -g $GROUP -x NAME=$r -o logs/export_eval_$r.out jobs/export_eval.sh; done
+for r in R1 R2 R3 R4 R5; do pjsub -g $GROUP -x NAME=$r -o logs/export_eval_$r.out jobs/export_eval.sh; done
+pjsub -g $GROUP -o logs/check_exports.out jobs/check_exports.sh
 
-# 6. figure + table (needs only matplotlib; or run inside the container)
+# 6. paired tests, figure + tables (CPU only; inside the container)
+singularity exec -B /work containers/nemo_25.09.02.sif python scripts/hellaswag_analysis.py
 singularity exec -B /work containers/nemo_25.09.02.sif python scripts/plot_curves.py
 
-# 7. optional: upload the offline WandB runs (needs `wandb login` once; see notes in RESULTS.md)
+# 7. Phase 6: GPT-3 6.7B shape, TP=8, SP on/off (~10 min, 1 node), then the table
+pjsub -g $GROUP -o logs/phase6_tp8.out jobs/phase6_tp8.sh
+singularity exec -B /work containers/nemo_25.09.02.sif python scripts/phase6_summary.py
+
+# 8. optional: upload the offline WandB runs (needs `wandb login` once; see notes in RESULTS.md)
 WANDB_ENTITY=<your-wandb-entity> bash scripts/wandb_sync.sh
 ```
+
+R1-R3 were evaluated before the English Wikipedia set and the per-checkpoint HellaSwag existed; they were brought up
+to date with `pjsub -x NAME=R1,SETS=en_wiki jobs/export_eval.sh` (and `SETS=en_wiki` for R0 with `jobs/eval.sh`),
+which adds the new set to the existing result files. A fresh run of the commands above produces the same files.
 
 ## Cluster notes
 

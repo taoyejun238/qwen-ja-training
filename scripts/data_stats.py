@@ -23,7 +23,7 @@ for idx in sorted(glob.glob(f"{ROOT}/data/megatron/*_text_document.idx")):
                    "median_doc_tokens": float(np.median(lens)), "last_token_of_docs": sorted(last)}
     print(name, json.dumps(stats[name]))
 
-for src in ["wiki_ja", "fineweb"]:
+for src in ["wiki_ja", "fineweb", "wiki_en"]:
     held = set(open(f"{ROOT}/data/jsonl/{src}_heldout_ids.txt").read().split())
     overlap = sum(json.loads(l)["id"] in held for l in open(f"{ROOT}/data/jsonl/{src}_train.jsonl"))
     print(f"{src}: {len(held)} held-out ids, {overlap} of them in train")
