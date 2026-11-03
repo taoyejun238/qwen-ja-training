@@ -1,0 +1,18 @@
+{
+ "model": "exports/R3/step500",
+ "seq_len": 2048,
+ "ja": {
+  "ppl": 8.909711646113486,
+  "nll": 2.1871418780088003,
+  "windows": 2442,
+  "predicted_tokens": 4998774,
+  "stream_tokens": 5001808
+ },
+ "en": {
+  "ppl": 20.518246474260096,
+  "nll": 3.021314562180372,
+  "windows": 2441,
+  "predicted_tokens": 4996727,
+  "stream_tokens": 5000099
+ }
+}

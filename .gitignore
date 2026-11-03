@@ -1,0 +1,19 @@
+# large artifacts (see README "Layout")
+containers/
+models/
+data/
+checkpoints/
+runs/
+exports/
+hf_home/
+pylibs/
+pylibs_wandb/
+wandb_sanity/
+logs/
+__pycache__/
+*.pyc
+
+# personal interview notes, kept local
+INTERVIEW_NOTES.md
+# site-specific module name, kept local
+jobs/site.local.sh

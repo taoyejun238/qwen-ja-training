@@ -1,0 +1,18 @@
+{
+ "model": "models/Qwen2.5-0.5B",
+ "seq_len": 2048,
+ "ja": {
+  "ppl": 14.607770145805516,
+  "nll": 2.681553588912658,
+  "windows": 2442,
+  "predicted_tokens": 4998774,
+  "stream_tokens": 5001808
+ },
+ "en": {
+  "ppl": 20.453216038355986,
+  "nll": 3.0181401336134948,
+  "windows": 2441,
+  "predicted_tokens": 4996727,
+  "stream_tokens": 5000099
+ }
+}

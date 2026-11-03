@@ -1,0 +1,18 @@
+{
+ "model": "exports/R2/step300",
+ "seq_len": 2048,
+ "ja": {
+  "ppl": 9.422568801922823,
+  "nll": 2.243107748008093,
+  "windows": 2442,
+  "predicted_tokens": 4998774,
+  "stream_tokens": 5001808
+ },
+ "en": {
+  "ppl": 20.15540061243524,
+  "nll": 3.003472272949873,
+  "windows": 2441,
+  "predicted_tokens": 4996727,
+  "stream_tokens": 5000099
+ }
+}

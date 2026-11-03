@@ -1,0 +1,44 @@
+# Shared CPT config for R1 / R2 / R3 (only the data blend differs, passed with --data on the command line).
+# Overrides the qwen25_500m recipe of Megatron Bridge 0.1.0rc4. 300M tokens = 572 steps x 256 x 2048.
+model:
+  seq_length: 2048
+  tensor_model_parallel_size: 1
+train:
+  train_iters: 572
+  global_batch_size: 256          # 256 x 2048 = 524,288 tokens / step
+  micro_batch_size: 4
+  eval_interval: 100000           # no in-run validation; held-out PPL is measured offline on saved checkpoints
+  eval_iters: 0
+optimizer:
+  lr: 5.0e-5
+  min_lr: 5.0e-6                  # cosine to 10% of peak
+  weight_decay: 0.1
+  adam_beta1: 0.9
+  adam_beta2: 0.95
+  clip_grad: 1.0
+  use_distributed_optimizer: true
+scheduler:
+  lr_warmup_iters: 11             # ~2% of 572
+  lr_decay_iters: 572
+  lr_decay_style: cosine
+  start_weight_decay: 0.1         # the recipe's scheduler otherwise forces a constant weight decay of 0.033
+  end_weight_decay: 0.1
+dataset:
+  sequence_length: 2048
+  split: "1,0,0"                  # held-out sets are separate files, never part of the training blend
+  random_seed: 1234
+tokenizer:
+  tokenizer_type: HuggingFaceTokenizer
+  tokenizer_model: models/Qwen2.5-0.5B
+checkpoint:
+  pretrained_checkpoint: checkpoints/qwen25_0.5b_base   # relative to the repo root; AutoBridge import of HF weights
+  save_interval: 100
+rng:
+  seed: 1234
+logger:
+  log_interval: 1
+  log_throughput: true
+  log_params_norm: true
+  log_memory_to_tensorboard: true
+  log_timers_to_tensorboard: true
+  wandb_project: cpt-ja-qwen0.5b
