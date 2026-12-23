@@ -6,6 +6,43 @@ for GRPO vs SFT), with parallel-layout sweeps for 7B on 2 nodes and 32B on 4 and
 breakdowns. Results: [RESULTS.md, Part 2](RESULTS.md#part-2-qwen25-7b-cpt--sft--grpo-and-7b--32b-parallel-layouts);
 how to run it: [below](#part-2-7b--32b).
 
+## Results at a glance
+
+**Japanese math, Qwen2.5-7B base through the pipeline** (greedy, `\boxed{}` answers; one seed per run)
+
+| Stage | MGSM-ja (250) | GSM8K-ja test (1,317) |
+|---|---:|---:|
+| Base model | 46.0 | 55.05 |
+| CPT (JA Wikipedia 95% + EN 5%, 300M tokens) | 28.4 | 29.99 |
+| SFT on dolly-15k-ja (public, human-written) | 38.8 | 49.51 |
+| SFT on synthetic data from Qwen2.5-32B-Instruct | 71.2 | 79.27 |
+| **+ GRPO, 100 steps** | **73.6** | **83.68** |
+
+- GRPO vs SFT, paired per question on GSM8K-ja: **+4.4 points, z = 4.7**.
+- Synthetic data beats the public dataset of the same size by about 30 points; CPT before SFT barely matters
+  (71.2 with CPT vs 70.0 without).
+- Part of the base model's low score is that it does not stop after answering (353 of 1,317 answers hit the length
+  limit); after SFT, 7-12 do.
+
+**Training throughput, best vs worst parallel layout** (mock data, seq 2048, A100 40GB; MFU = TFLOP/s / 312)
+
+| Model | GPUs | Best layout | TFLOP/s/GPU (MFU) | Worst layout | TFLOP/s/GPU | Gain |
+|---|---:|---|---:|---|---:|---:|
+| 7B | 16 (2 nodes) | TP4 + SP, MBS 4, DP overlap | 171 (55%) | TP4 + SP, MBS 2, full recompute | 121 | +41% |
+| 32B | 32 (4 nodes) | TP4 + PP4 + SP, MBS 1 | 161 (52%) | TP8 + PP2 + SP, MBS 1 | 124 | +30% |
+
+- Micro-batch size mattered most at 7B (MBS 1 -> 4: +26%); full recompute cost 23%; SP saved memory but not time.
+- The best split changes with size: at 7B adding PP is slower, at 32B TP4 + PP4 beats TP8 + PP2.
+- 32B from 4 to 8 nodes: 79% scaling efficiency. Nsight Systems shows exposed communication growing from about 24%
+  to 30% of the step: compute halves, exposed communication (mostly pipeline send/recv, including waiting on
+  neighbouring stages) does not.
+- GRPO step (37 s on 2 nodes): training 37%, generation 33%, log-probs 28%.
+
+**0.5B CPT study (Part 1):** Japanese CPT cuts Japanese perplexity by 40% and costs 11% on English (FineWeb);
+5% English replay keeps 99% of the Japanese gain and removes most of the forgetting.
+
+Full tables, paired tests, open issues and caveats: [RESULTS.md](RESULTS.md).
+
 **Part 1 (0.5B).** A small controlled experiment: does continual pre-training (CPT) on Japanese text lower Japanese perplexity at
 the cost of English ("forgetting"), does replaying a little English data during CPT prevent that, and why does
 HellaSwag drop in every run?
