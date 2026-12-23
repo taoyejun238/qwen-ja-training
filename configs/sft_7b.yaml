@@ -1,0 +1,41 @@
+# 7B SFT config (S-* runs), overrides the qwen25_7b recipe. Full-parameter SFT on one node (8 x A100 40GB):
+# TP4 + SP, DP 2, distributed optimizer. Same for every SFT run; the job sets the data (--sft), the start checkpoint
+# (checkpoint.pretrained_checkpoint) and train_iters (2 epochs of the training set at GBS 64).
+model:
+  seq_length: 2048
+  tensor_model_parallel_size: 4
+  sequence_parallel: true
+train:
+  global_batch_size: 64
+  micro_batch_size: 2             # 4 OOMs on one node: DP 2 instead of CPT's DP 4 doubles the optimizer shard
+  eval_interval: 100000          # no in-run validation: its new shapes trigger an inductor compile whose threads
+                                  # push the node past the 2048-thread limit (crashed the 4th smoke test); compared
+                                  # by downstream evaluation instead, as for CPT
+  eval_iters: 0
+ddp:
+  overlap_grad_reduce: true
+  overlap_param_gather: true
+optimizer:
+  lr: 1.0e-5
+  min_lr: 1.0e-6
+  weight_decay: 0.0
+  adam_beta1: 0.9
+  adam_beta2: 0.95
+  clip_grad: 1.0
+  use_distributed_optimizer: true
+scheduler:
+  lr_warmup_fraction: 0.03
+  lr_decay_style: cosine
+  start_weight_decay: 0.0
+  end_weight_decay: 0.0
+tokenizer:
+  tokenizer_type: HuggingFaceTokenizer
+  tokenizer_model: models/Qwen2.5-7B
+checkpoint:
+  save_optim: false               # final weights only
+logger:
+  log_interval: 1
+  log_throughput: true
+  log_memory_to_tensorboard: true
+  log_timers_to_tensorboard: true
+  wandb_project: sft-ja-qwen7b

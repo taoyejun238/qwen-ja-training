@@ -1,0 +1,9 @@
+{
+ "7B_smoke/step20": {
+  "tensors": 339,
+  "norm_ratio_min": 0.999919213233957,
+  "norm_ratio_max": 1.0000355832898407,
+  "bad_norm": [],
+  "non_finite": []
+ }
+}

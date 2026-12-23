@@ -1,6 +1,12 @@
-# Japanese continual pre-training of Qwen2.5-0.5B with Megatron Bridge
+# Japanese training of Qwen2.5 with Megatron Bridge and NeMo-RL: 0.5B CPT study, 7B CPT → SFT → GRPO, 7B / 32B parallel layouts
 
-A small controlled experiment: does continual pre-training (CPT) on Japanese text lower Japanese perplexity at
+**Part 2 (7B / 32B).** Qwen2.5-7B taken through continual pre-training, SFT on synthetic Japanese data from
+Qwen2.5-32B-Instruct, and GRPO on Japanese math (GSM8K-ja 55.05 -> 79.27 after SFT -> 83.68 after GRPO, paired z = 4.7
+for GRPO vs SFT), with parallel-layout sweeps for 7B on 2 nodes and 32B on 4 and 8 nodes and Nsight Systems time
+breakdowns. Results: [RESULTS.md, Part 2](RESULTS.md#part-2-qwen25-7b-cpt--sft--grpo-and-7b--32b-parallel-layouts);
+how to run it: [below](#part-2-7b--32b).
+
+**Part 1 (0.5B).** A small controlled experiment: does continual pre-training (CPT) on Japanese text lower Japanese perplexity at
 the cost of English ("forgetting"), does replaying a little English data during CPT prevent that, and why does
 HellaSwag drop in every run?
 
@@ -68,11 +74,43 @@ jobs/                        PJM job scripts (all heavy work runs on compute nod
   phase6_tp8.sh              Phase 6 benchmark, 6 configurations on one node
   *_probe.sh, compare_fp32.sh, wandb_check.sh   one-off environment / debugging jobs
 lm_eval_tasks/               JCommonsenseQA task reading the local JSON (same prompt as ja_leaderboard_jcommonsenseqa)
-results/                     PPL json per checkpoint, lm_eval outputs, paired tests, Phase 6, figure, csv
+results/                     PPL json per checkpoint, lm_eval outputs, paired tests, Phase 6, figure, csv,
+                             math/ (Part 2 math accuracy per model)
+```
+
+Part 2 adds:
+
+```
+configs/
+  cpt_7b.yaml                7B CPT (TP4 + SP, MBS 4, 2 nodes)
+  sft_7b.yaml                7B full-parameter SFT (TP4 + SP, DP 2, 1 node)
+  grpo_7b_ja.yaml            NeMo-RL GRPO on Japanese math (+ rl_prompt_ja.txt, rl_system_ja.txt)
+scripts/
+  download_7b.sh, download_stage2.sh, download_32b_parallel.sh   7B base, 32B-Instruct, GSM8K, MGSM, dolly-15k-ja
+  parquet_to_jsonl.py        GSM8K / MGSM parquet -> jsonl
+  bench_qwen.py              7B / 32B training throughput on mock data (layout sweeps; --nsys for profiling)
+  bench_vllm.py              vLLM generation throughput (TP1 vs TP2)
+  nsys_breakdown.py          per-GPU compute / exposed comm / hidden comm / idle from an nsys SQLite export
+  gen_synth.py               synthetic SFT data and GSM8K translation with Qwen2.5-32B-Instruct (two TP4 vLLM engines)
+  build_sft_data.py          filter the synthetic data; build the dolly / synth / mix SFT sets (same size)
+  build_rl_data.py           GRPO training set (GSM8K train, translated) and the evaluation sets
+  eval_math.py               MGSM-ja + GSM8K-ja accuracy with vLLM (greedy, \boxed{} answers)
+jobs/
+  torchrun_node.sh           per-node torchrun launcher for multi-node jobs (mpiexec -npernode 1 --bind-to none)
+  stage0_7b_1node.sh, stage0_7b_2node.sh, stage0_vllm.sh         first 7B / vLLM speed checks
+  stage1_7b_topo.sh, stage1_32b.sh                               layout sweeps (7B: 2 nodes; 32B: 4 or 8 nodes)
+  profile_nsys.sh, nsys_node.sh                                  Nsight Systems on node rank 0
+  convert_7b.sh, cpt7b_run.sh, eval7b.sh                         7B checkpoint conversion, CPT, evaluation
+  gen_synth.sh, gen_synth_smoke.sh                               synthetic data generation
+  sft7b_run.sh, eval_sft.sh                                      SFT runs and their evaluation
+  extract_nemo_rl_root.sh, extract_nemo_rl_src.sh, pack_nemo_rl_root.sh   make the NeMo-RL container usable without root
+  rl_env.sh, grpo7b_2node.sh, ray_worker_node.sh, grpo7b_run.sh  GRPO (2-node split; grpo7b_run.sh is the 1-node colocated version)
+  eval_rl.sh                                                     GRPO checkpoints -> HF -> eval_math.py
 ```
 
 Large directories are not in git: `containers/`, `models/`, `data/`, `checkpoints/`, `runs/`, `exports/`,
-`hf_home/`, `pylibs/`, `pylibs_wandb/`, `logs/`, and the per-question lm_eval logs (`samples_*.jsonl`).
+`hf_home/`, `pylibs/`, `pylibs_wandb/`, `logs/`, `wandb/`, and the per-question evaluation logs
+(`samples_*.jsonl`, `results/math/*_samples.jsonl`).
 
 ## Reproduce from scratch
 
@@ -132,6 +170,40 @@ WANDB_ENTITY=<your-wandb-entity> bash scripts/wandb_sync.sh
 R1-R3 were evaluated before the English Wikipedia set and the per-checkpoint HellaSwag existed; they were brought up
 to date with `pjsub -x NAME=R1,SETS=en_wiki jobs/export_eval.sh` (and `SETS=en_wiki` for R0 with `jobs/eval.sh`),
 which adds the new set to the existing result files. A fresh run of the commands above produces the same files.
+
+## Part 2 (7B / 32B)
+
+Same conventions as above (`GROUP`, run from the repository root). Multi-node jobs start one `jobs/torchrun_node.sh`
+per node through `mpiexec --bind-to none`. GRPO, vLLM and the math evaluation run in the NeMo-RL v0.6.0 container,
+which first needs its root-only directories extracted (`jobs/extract_nemo_rl_root.sh`, `jobs/extract_nemo_rl_src.sh`,
+`jobs/pack_nemo_rl_root.sh`).
+
+```bash
+# 0. downloads (login node, network only)
+bash scripts/download_7b.sh; bash scripts/download_stage2.sh     # + scripts/download_32b_parallel.sh if slow
+
+# 1. layout sweeps (mock data) and profiling
+pjsub -g $GROUP -o logs/stage1_7b_topo.out jobs/stage1_7b_topo.sh                     # 2 nodes
+pjsub -g $GROUP -o logs/stage1_32b_4n.out jobs/stage1_32b.sh                          # 4 nodes
+pjsub -g $GROUP -L node=8 -o logs/stage1_32b_8n.out jobs/stage1_32b.sh                # 8 nodes
+pjsub -g $GROUP -x NAME=7b_2n_best,SIZE=7b,GBS=128,ARGS=--tp:4:--sp:--mbs:4:--overlap -o logs/prof_7b_2n.out jobs/profile_nsys.sh
+
+# 2. 7B CPT (2 nodes, 82 min) and evaluation
+pjsub -g $GROUP -o logs/convert_7b.out jobs/convert_7b.sh
+pjsub -g $GROUP -x NAME=7B_R3,DATA=0.95:JA:0.05:EN -o logs/7B_R3.out jobs/cpt7b_run.sh
+pjsub -g $GROUP -x NAME=7B_R3,BASE=1 -o logs/eval7b_7B_R3.out jobs/eval7b.sh
+
+# 3. synthetic data (1 node, ~18 min), then scripts/build_sft_data.py and scripts/build_rl_data.py
+pjsub -g $GROUP -o logs/gen_synth.out jobs/gen_synth.sh
+
+# 4. SFT (1 node, ~34 min each): DATA = dolly | synth | mix, START = R3 (CPT) | R0 (base); then evaluate all four
+pjsub -g $GROUP -x NAME=S2_synth_R3,DATA=synth,START=R3 -o logs/S2_synth_R3.out jobs/sft7b_run.sh
+pjsub -g $GROUP -o logs/eval_sft.out jobs/eval_sft.sh
+
+# 5. GRPO from S2 (2 nodes, ~1 h for 100 steps), then evaluate the saved steps
+pjsub -g $GROUP -x NAME=G1_S2,MODEL=exports/S2_synth_R3/final -o logs/G1_S2.out jobs/grpo7b_2node.sh
+pjsub -g $GROUP -x RUNNAME=G1_S2,STEPS=75:100 -o logs/eval_rl_G1_S2.out jobs/eval_rl.sh
+```
 
 ## Cluster notes
 

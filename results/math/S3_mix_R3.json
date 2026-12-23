@@ -1,0 +1,12 @@
+{
+ "mgsm_ja": {
+  "n": 250,
+  "accuracy": 66.0,
+  "truncated": 9
+ },
+ "gsm8k_ja_test": {
+  "n": 1317,
+  "accuracy": 79.57,
+  "truncated": 12
+ }
+}

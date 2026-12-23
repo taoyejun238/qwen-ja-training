@@ -7,11 +7,13 @@ d_i = correct_A(i) - correct_B(i), SE = std(d) / sqrt(n), z = mean(d) / SE. This
 unpaired standard errors, because most questions are answered the same way by both models.
 
     python scripts/hellaswag_analysis.py   ->   results/hellaswag_steps.csv, results/paired_tests.json, tables on stdout
+    python scripts/hellaswag_analysis.py 7B_R3 7B_R0   ->   paired test of two runs, results/paired_tests_7B_R3_vs_7B_R0.json
 """
 import glob
 import json
 import math
 import os
+import sys
 
 import numpy as np
 
@@ -79,5 +81,16 @@ def main():
             print(f"| {run} | {100 * res['accuracy'][run]:.2f} | {fmt(a)} | {fmt(b)} |")
 
 
+def pair_main(a, b):
+    """Paired test of run a vs run b on both tasks, e.g. 7B_R3 vs 7B_R0 (results/paired_tests_<a>_vs_<b>.json)."""
+    out = {task: paired(per_question(a, task), per_question(b, task)) for task in TASKS}
+    for task, r in out.items():
+        print(f"{task}: {a} - {b} = {100 * r['diff']:+.2f} +- {100 * r['se']:.2f} points (z = {r['z']:+.1f}), "
+              f"only {a} right: {r['a_only']}, only {b} right: {r['b_only']}, n = {r['n']}")
+    with open(f"{ROOT}/results/paired_tests_{a}_vs_{b}.json", "w") as f:
+        json.dump(out, f, indent=1)
+
+
 if __name__ == "__main__":
-    main()
+    # no arguments: the 0.5B analysis; two run names: a paired comparison of those runs only
+    pair_main(*sys.argv[1:3]) if len(sys.argv) == 3 else main()

@@ -1,0 +1,44 @@
+{
+ "7B_R3/step100": {
+  "tensors": 339,
+  "norm_ratio_min": 0.9997000444503027,
+  "norm_ratio_max": 1.0000928592234624,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "7B_R3/step200": {
+  "tensors": 339,
+  "norm_ratio_min": 0.9994522822601256,
+  "norm_ratio_max": 1.0000986370842087,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "7B_R3/step300": {
+  "tensors": 339,
+  "norm_ratio_min": 0.999220693760698,
+  "norm_ratio_max": 1.0001231634878474,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "7B_R3/step400": {
+  "tensors": 339,
+  "norm_ratio_min": 0.9990796623027132,
+  "norm_ratio_max": 1.000111654182331,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "7B_R3/step500": {
+  "tensors": 339,
+  "norm_ratio_min": 0.9989964498358136,
+  "norm_ratio_max": 1.00015504342602,
+  "bad_norm": [],
+  "non_finite": []
+ },
+ "7B_R3/step572": {
+  "tensors": 339,
+  "norm_ratio_min": 0.998973478506923,
+  "norm_ratio_max": 1.0001405885472212,
+  "bad_norm": [],
+  "non_finite": []
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "model": "models/Qwen2.5-7B",
+ "seq_len": 2048,
+ "ja": {
+  "ppl": 7.073250456054473,
+  "nll": 1.956320127585909,
+  "windows": 2442,
+  "predicted_tokens": 4998774,
+  "stream_tokens": 5001808
+ },
+ "en": {
+  "ppl": 11.754266689403106,
+  "nll": 2.46421629717954,
+  "windows": 2441,
+  "predicted_tokens": 4996727,
+  "stream_tokens": 5000099
+ },
+ "en_wiki": {
+  "ppl": 7.0576011790642275,
+  "nll": 1.9541052174315807,
+  "windows": 2441,
+  "predicted_tokens": 4996727,
+  "stream_tokens": 5000846
+ }
+}

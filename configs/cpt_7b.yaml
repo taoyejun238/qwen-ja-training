@@ -1,0 +1,50 @@
+# 7B CPT config (R7-*), overrides the qwen25_7b recipe of Megatron Bridge 0.1.0rc4. Same token budget and schedule
+# shape as the 0.5B runs (300M tokens = 572 steps x 256 x 2048), parallel layout from the stage-1 sweep on 2 nodes
+# (16 x A100 40GB): TP4 + SP, micro batch 4, DP 4 with grad reduce-scatter / param all-gather overlapped (171 TFLOP/s/GPU
+# with mock data). Only the data blend (--data) and the run name differ between runs.
+model:
+  seq_length: 2048
+  tensor_model_parallel_size: 4
+  sequence_parallel: true
+train:
+  train_iters: 572
+  global_batch_size: 256          # 256 x 2048 = 524,288 tokens / step
+  micro_batch_size: 4
+  eval_interval: 100000           # no in-run validation; held-out PPL is measured offline on saved checkpoints
+  eval_iters: 0
+ddp:
+  overlap_grad_reduce: true
+  overlap_param_gather: true
+optimizer:
+  lr: 2.0e-5                      # 0.5B used 5e-5 (R1) and 1e-5 (R5); larger models take a lower LR
+  min_lr: 2.0e-6                  # cosine to 10% of peak
+  weight_decay: 0.1
+  adam_beta1: 0.9
+  adam_beta2: 0.95
+  clip_grad: 1.0
+  use_distributed_optimizer: true
+scheduler:
+  lr_warmup_iters: 11             # ~2% of 572
+  lr_decay_iters: 572
+  lr_decay_style: cosine
+  start_weight_decay: 0.1
+  end_weight_decay: 0.1
+dataset:
+  sequence_length: 2048
+  split: "1,0,0"
+  random_seed: 1234
+tokenizer:
+  tokenizer_type: HuggingFaceTokenizer
+  tokenizer_model: models/Qwen2.5-7B   # identical tokenizer files to 0.5B, so the 0.5B-tokenized data is reused
+checkpoint:
+  pretrained_checkpoint: checkpoints/qwen25_7b_base
+  save_interval: 100
+  save_optim: false               # weights only (~15 GB per save instead of ~110 GB with the optimizer state):
+                                  # 6 saves fit the disk; the price is that a crashed run restarts from scratch
+logger:
+  log_interval: 1
+  log_throughput: true
+  log_params_norm: true
+  log_memory_to_tensorboard: true
+  log_timers_to_tensorboard: true
+  wandb_project: cpt-ja-qwen7b

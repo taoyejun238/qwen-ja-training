@@ -17,5 +17,15 @@ __pycache__/
 INTERVIEW_NOTES.md
 # per-sample lm_eval logs (large; used for paired comparisons)
 results/**/samples_*.jsonl
+cache/
+# WandB CLI debug logs
+wandb/
+# per-question math evaluation outputs (large)
+results/math/*_samples.jsonl
+# personal interview notes (Part 2), kept local
+INTERVIEW_QA_7B.txt
+# working plans in Chinese (internal budget notes), kept local
+WORKLIST_7B.md
+PLAN_SFT_RL.md
 # site-specific module name, kept local
 jobs/site.local.sh

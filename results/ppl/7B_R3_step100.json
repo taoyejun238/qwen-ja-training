@@ -1,0 +1,25 @@
+{
+ "model": "exports/7B_R3/step100",
+ "seq_len": 2048,
+ "ja": {
+  "ppl": 6.2944884795802,
+  "nll": 1.8396744059866135,
+  "windows": 2442,
+  "predicted_tokens": 4998774,
+  "stream_tokens": 5001808
+ },
+ "en": {
+  "ppl": 11.57028728361479,
+  "nll": 2.4484403709418183,
+  "windows": 2441,
+  "predicted_tokens": 4996727,
+  "stream_tokens": 5000099
+ },
+ "en_wiki": {
+  "ppl": 6.905703221470669,
+  "nll": 1.9323476240320352,
+  "windows": 2441,
+  "predicted_tokens": 4996727,
+  "stream_tokens": 5000846
+ }
+}
